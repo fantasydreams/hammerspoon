@@ -36,22 +36,42 @@ hotkey.bind(CCA, "F",     function() withFocused(function(w) w:toggleFullScreen(
 hotkey.bind(CCA, "C",     function() withFocused(function(w) w:centerOnScreen()           end) end)
 
 -- 记忆窗口原始 frame, 用于最大化切换
+-- 改用有界 FIFO 缓存: 不用 hs.window.filter, 因为订阅它会遍历所有进程做 AX 查询,
+-- 某些"网页内容"辅助进程每次要 1.5s, 会让启动/重载阻塞十几秒
 local frameCache = {}
+local cacheOrder = {}
+local CACHE_LIMIT = 64
 
--- 在窗口销毁时清理 frameCache, 防止长期运行后内存堆积
--- 保留到全局, 避免被 GC 回收导致 filter 失效
-wfDestroy = window.filter.new()
-wfDestroy:subscribe(window.filter.windowDestroyed, function(w)
-  if w and w.id and w:id() then frameCache[w:id()] = nil end
-end)
+local function forgetFrame(id)
+  if not frameCache[id] then return end
+  frameCache[id] = nil
+  for i, cached in ipairs(cacheOrder) do
+    if cached == id then table.remove(cacheOrder, i) return end
+  end
+end
+
+local function rememberFrame(win)
+  local id = win:id()
+  local frame = win:frame()
+  -- 窗口已销毁时 id/frame 可能为 nil, 直接放弃记忆, 避免写入非法键
+  if not id or not frame then return end
+  forgetFrame(id)
+  frameCache[id] = frame
+  cacheOrder[#cacheOrder + 1] = id
+  -- 淘汰直接按队列头部删除: 不能复用 forgetFrame, 它在键缺失时会提前返回而不出队,
+  -- 队列不缩短就会在此无限循环, 卡死主线程
+  while #cacheOrder > CACHE_LIMIT do
+    frameCache[table.remove(cacheOrder, 1)] = nil
+  end
+end
 
 local function toggleMaximize(win)
   local id = win:id()
   if frameCache[id] then
     win:setFrame(frameCache[id])
-    frameCache[id] = nil
+    forgetFrame(id)
   else
-    frameCache[id] = win:frame()
+    rememberFrame(win)
     win:maximize()
   end
 end
