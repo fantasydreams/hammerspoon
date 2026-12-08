@@ -25,6 +25,7 @@ local applist = {
     {shortcut = 'V', appname = 'Visual Studio Code', bundleid = 'com.microsoft.VSCode'},      -- vscode V
     {shortcut = 'W', appname = '企业微信',            bundleid = 'com.tencent.WeWorkMac'},     -- Wework W
     {shortcut = 'X', appname = 'WeChat',             bundleid = 'com.tencent.xinWeChat'},     -- WeChat X
+    {shortcut = 'Z', appname = 'Zotero',             bundleid = 'org.zotero.zotero'},         -- Zotero Z
 }
 
 -- 启动/聚焦走异步实现, 冷启动不会再卡住主线程
