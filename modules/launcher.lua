@@ -8,7 +8,7 @@ local applaunch = require "modules/applaunch"
 local applist = {
     {shortcut = 'A', appname = 'Activity Monitor',   bundleid = 'com.apple.ActivityMonitor'},  -- Activity A
     {shortcut = 'B', appname = 'CodeBuddy CN',       bundleid = 'com.tencent.codebuddycn'},   -- codebuddy B
-    {shortcut = 'C', appname = 'Google Chrome',      bundleid = 'com.google.Chrome'},         -- Chrome C
+    {shortcut = 'C', appname = 'ego lite',           bundleid = 'com.citrolabs.ego.lite'},    -- ego lite C
     {shortcut = 'D', appname = 'DeepSeek Harness',   bundleid = 'com.deepseek.dsh'},          -- DeepSeek dsh D
     {shortcut = 'F', appname = 'Finder',             bundleid = 'com.apple.finder'},          -- Finder F
     {shortcut = 'I', appname = 'QQ',                 bundleid = 'com.tencent.qq'},            -- IM I
